@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>槟城 3天2夜自驾行程</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <style>
+:root {
+  color-scheme: light;
+  --ink: #17201d;
+  --muted: #66736c;
+  --line: #dfe8e2;
+  --paper: #fbfaf4;
+  --panel: #ffffff;
+  --green: #106b52;
+  --red: #b33a2b;
+  --gold: #ba7a15;
+  --blue: #206a9f;
+  --shadow: 0 14px 35px rgba(28, 42, 36, 0.11);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Segoe UI", "Noto Sans SC", "Microsoft YaHei", Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 18px 14px;
+  background: rgba(251, 250, 244, 0.95);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(1.55rem, 8vw, 2.4rem);
+  line-height: 1.05;
+}
+
+.icon-button,
+.tab,
+.stop-head {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon-button {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.edit-toggle.is-active {
+  background: var(--green);
+}
+
+body.is-editing .stop [contenteditable="true"] {
+  outline: 2px dashed rgba(16, 107, 82, 0.35);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+body.is-editing .stop-body {
+  display: block;
+}
+
+.stop-body a {
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.add-card {
+  width: 100%;
+  min-height: 46px;
+  margin: 14px 0;
+  border: 1px dashed var(--green);
+  border-radius: 8px;
+  background: #f3f7f4;
+  color: var(--green);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.route-map {
+  overflow: hidden;
+  height: 260px;
+  margin: 12px 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.route-map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+main {
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 14px 14px 28px;
+}
+
+.quick-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+
+.budget-panel {
+  margin: 6px 0 14px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.budget-head {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.budget-head strong {
+  display: block;
+  margin: 2px 0 4px;
+  color: var(--green);
+  font-size: clamp(2rem, 12vw, 3.2rem);
+  line-height: 1;
+}
+
+.budget-head p,
+.budget-note {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+#budgetStatus {
+  color: var(--green);
+  font-weight: 800;
+}
+
+#budgetStatus.is-over {
+  color: var(--red);
+}
+
+.day-costs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.day-costs span {
+  min-width: 0;
+  padding: 10px 8px;
+  background: #f3f7f4;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.day-costs b {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.budget-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.budget-grid label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.budget-grid input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.quick-panel article {
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--gold);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.quick-panel strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.quick-panel p,
+.day-title p,
+footer p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.quick-panel p,
+footer p {
+  margin-bottom: 0;
+  font-size: 0.92rem;
+}
+
+.day-tabs {
+  position: sticky;
+  top: 82px;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px 0;
+  background: var(--paper);
+}
+
+.tab {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.tab.is-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.day-view {
+  display: none;
+}
+
+.day-view.is-active {
+  display: block;
+}
+
+.day-title {
+  padding: 16px 2px 8px;
+}
+
+.day-title h2 {
+  margin-bottom: 6px;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.timeline {
+  display: grid;
+  gap: 12px;
+}
+
+.stop {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--blue);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.delete-card {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+body.is-editing .delete-card {
+  display: block;
+}
+
+.stop.food {
+  border-left-color: var(--red);
+}
+
+.stop-head {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 14px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.time {
+  align-self: start;
+  padding-top: 2px;
+  color: var(--green);
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.stop-head strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.stop-head small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.stop-body {
+  display: none;
+  padding: 0 14px 15px 84px;
+  color: #334039;
+}
+
+.stop.is-open .stop-body {
+  display: block;
+}
+
+.stop-body p {
+  margin-bottom: 8px;
+  line-height: 1.55;
+}
+
+.stop-body p:last-child {
+  margin-bottom: 0;
+}
+
+.leaflet-map {
+  height: 280px;
+  margin: 14px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  z-index: 0;
+}
+
+.map-button-small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 12px;
+  background: var(--green);
+  border-radius: 8px;
+  color: white;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+footer {
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 0 14px 28px;
+}
+
+@media (min-width: 720px) {
+  .app-header {
+    padding-left: calc((100% - 980px) / 2 + 18px);
+    padding-right: calc((100% - 980px) / 2 + 18px);
+  }
+
+  .quick-panel {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .budget-head {
+    grid-template-columns: 1fr 1.1fr;
+    align-items: end;
+  }
+
+  .budget-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">21/5 凌晨出发 · George Town + Batu Ferringhi</p>
+        <h1>槟城 3天2夜自驾行程</h1>
+      </div>
+      <button class="icon-button" id="expandAll" type="button" aria-label="展开所有详情">
+        <span>全部</span>
+      </button>
+      <button class="icon-button edit-toggle" id="editToggle" type="button" aria-label="编辑行程">
+        <span>编辑</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="budget-panel" aria-label="旅行预算">
+        <div class="budget-head">
+          <div>
+            <span class="label">总预算</span>
+            <strong id="grandTotal">RM0</strong>
+            <p><span id="budgetStatus">预算计算中</span></p>
+          </div>
+          <div class="day-costs">
+            <span>第1天 <b id="day1Total">RM0</b></span>
+            <span>第2天 <b id="day2Total">RM0</b></span>
+            <span>第3天 <b id="day3Total">RM0</b></span>
+          </div>
+        </div>
+
+        <div class="budget-grid">
+          <label>第1天花费
+            <input class="cost-input" data-day="day1" data-category="day" type="number" min="0" value="80" />
+          </label>
+          <label>第2天花费
+            <input class="cost-input" data-day="day2" data-category="day" type="number" min="0" value="80" />
+          </label>
+          <label>第3天花费
+            <input class="cost-input" data-day="day3" data-category="day" type="number" min="0" value="40" />
+          </label>
+          <label>ESCAPE 门票
+            <input class="cost-input" data-day="day2" data-category="ticket" type="number" min="0" value="372" />
+          </label>
+          <label>Toll 来回
+            <input class="cost-input" data-day="day1" data-category="toll" type="number" min="0" value="100" />
+          </label>
+          <label>油费两桶油
+            <input class="cost-input" data-day="day1" data-category="fuel" type="number" min="0" value="120" />
+          </label>
+        </div>
+        <p class="budget-note">预算只算你要控制的项目，不含住宿。现在总数会跟着上面 6 个输入自动变动。</p>
+      </section>
+
+      <nav class="day-tabs" aria-label="选择日期">
+        <button class="tab is-active" data-day="day1" type="button">第1天</button>
+        <button class="tab" data-day="day2" type="button">第2天</button>
+        <button class="tab" data-day="day3" type="button">第3天</button>
+      </nav>
+
+      <section class="day-view is-active" id="day1">
+        <div class="day-title">
+          <h2>第1天：21/5 抵达槟城，George Town 半日精华，晚上进 Batu Ferringhi</h2>
+          <p>6:00am 开车，约 1:00pm 到。建议先在 George Town 停车、吃、走壁画，傍晚再去海边酒店。</p>
+        </div>
+        <div class="timeline">
+          <article class="stop food">
+            <button class="stop-head" type="button">
+              <span class="time">13:30</span>
+              <span><strong>七条路巴刹 Cecil Street Market</strong><small>鸭肉粿条汤、炒粿条、pasembur、ais kacang</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Cecil+Street+Market+Penang" target="_blank" rel="noopener">24, Lebuh Cecil, George Town, 10300 George Town, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Tuesday 7:30am-6:30pm；Wednesday 7:30am-6:30pm；Thursday 7:30am-6:30pm；Friday 7:30am-6:30pm；Saturday 7:30am-6:30pm；Sunday 7:30am-6:30pm；Monday 7:30am-3:30pm</p>
+              <p><b>休息日：</b>整体每天有摊，个别摊位休息日不同</p>
+              <p><b>建议停留：</b>30-40分钟。简单吃，不要拖太久。</p>
+              <p><b>费用：</b>无门票；餐费按点餐计算</p>
+              <p><b>停车：</b>七条路周边有街边停车和小型收费停车场；若难找位，停 Komtar/1st Avenue 后步行约 10-15分钟。</p>
+            </div>
+          </article>
+
+          <article class="stop">
+            <button class="stop-head" type="button">
+              <span class="time">14:15</span>
+              <span><strong>买手信：Chowrasta Market / Campbell Street</strong><small>豆蔻、饼干、咖啡、槟城土产，实际过壁画街就好</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Chowrasta+Market+Penang" target="_blank" rel="noopener">Jalan Penang, George Town, 10000 George Town, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Daily 7:00am-12:00pm；周边手信/土产店多数 9:00am-6:00pm</p>
+              <p><b>休息日：</b>个别店铺不同</p>
+              <p><b>建议停留：</b>45-60分钟</p>
+              <p><b>门票：</b>免费；购物另计</p>
+              <p><b>停车：</b>可以沿用 Komtar / 1st Avenue 停车位，走去 Campbell Street 一带。</p>
+            </div>
+          </article>
+
+          <article class="stop">
+            <button class="stop-head" type="button">
+              <span class="time">15:30</span>
+              <span><strong>Armenian Street 快速路过拍照</strong><small>不用文艺，看到经典壁画拍两张就走</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Armenian+Street+Penang+street+art" target="_blank" rel="noopener">Lebuh Armenian, George Town, 10200 George Town, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Street art 24 hours；shops mostly 10:00am-6:00pm</p>
+              <p><b>休息日：</b>户外公共区域无休</p>
+              <p><b>建议停留：</b>20-30分钟</p>
+              <p><b>门票：</b>免费</p>
+              <p><b>停车：</b>继续步行，不要为了壁画移车。</p>
+            </div>
+          </article>
+
+          <article class="stop food">
+            <button class="stop-head" type="button">
+              <span class="time">17:00</span>
+              <span><strong>炭火炒粿条：Siam Road Charcoal Char Koay Teow</strong><small>必点炭炒粿条，可加鸭蛋</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Siam+Road+Charcoal+Char+Koay+Teow+Penang" target="_blank" rel="noopener">Siam Road, George Town, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Tuesday-Sunday 12:00pm-6:00pm；Monday closed；may close early when sold out</p>
+              <p><b>休息日：</b>星期一</p>
+              <p><b>建议停留：</b>45-75分钟。会排队，5点去可能还有人潮，也可能接近卖完；如果看到队太长就外带或换 nearby 炒粿条。</p>
+              <p><b>费用：</b>无门票；餐费按点餐计算</p>
+              <p><b>停车：</b>Siam Road 周边街边停车有限，可停附近私人停车场，尽量不要挡路临停。</p>
+            </div>
+          </article>
+
+          <article class="stop food">
+            <button class="stop-head" type="button">
+              <span class="time">20:00</span>
+              <span><strong>Batu Ferringhi Bora-Bora by Sunset</strong><small>重点打卡看海；饮料/小吃即可，不建议在这里吃太贵</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Bora+Bora+by+Sunset+Batu+Ferringhi" target="_blank" rel="noopener">Bora-Bora by Sunset, Batu Ferringhi, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Daily about 12:00pm-12:00am；last order depends on outlet</p>
+              <p><b>休息日：</b>通常无固定休息日</p>
+              <p><b>建议停留：</b>60-90分钟</p>
+              <p><b>费用：</b>无门票；建议控制 RM25-40，只点饮料或小吃</p>
+              <p><b>停车：</b>从 George Town 开来约 35-60分钟；先去 La Ferringhi Villa 放东西更轻松，再步行/短程 e-hailing 去餐厅。</p>
+            </div>
+          </article>
+        </div>
+        <button class="add-card" data-target="day1" type="button">+ 新增第1天卡片</button>
+        <div class="leaflet-map" id="map-day1"></div>
+        <a class="map-button-small" href="https://www.google.com/maps/dir/Cecil+Street+Market+Penang/Chowrasta+Market+Penang/Armenian+Street+George+Town+Penang/Siam+Road+Charcoal+Char+Koay+Teow+Penang/Bora+Bora+by+Sunset+Batu+Ferringhi" target="_blank" rel="noopener">🗺️ 在 Google Maps 开启路线导航 ›</a>
+      </section>
+
+      <section class="day-view" id="day2">
+        <div class="day-title">
+          <h2>第2天：ESCAPE Park 一整天，晚上留在 Batu Ferringhi</h2>
+          <p>今天不进 George Town，也不重复第1晚的海边餐厅。重点是体力留给 ESCAPE，晚上安排轻松吃和散步。</p>
+        </div>
+        <div class="timeline">
+          <article class="stop food">
+            <button class="stop-head" type="button">
+              <span class="time">09:00</span>
+              <span><strong>早餐：Ferringhi Coffee Garden</strong><small>炭烤面包、半生熟蛋、kopi；花园环境，不要吃太撑</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Ferringhi+Coffee+Garden+Batu+Ferringhi" target="_blank" rel="noopener">43-D, Jalan Batu Ferringhi, 11100 Batu Ferringhi, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Daily 9:00am–2:30pm</p>
+              <p><b>休息日：</b>通常无固定休息日，建议出发前确认</p>
+              <p><b>建议停留：</b>30-45分钟</p>
+              <p><b>费用：</b>无门票；两人早餐控制在 RM50 以内，点烤面包套餐 + kopi 即可</p>
+              <p><b>停车：</b>餐厅附近有停车位，或从 villa 步行过去更轻松。</p>
+            </div>
+          </article>
+
+          <article class="stop">
+            <button class="stop-head" type="button">
+              <span class="time">10:00</span>
+              <span><strong>ESCAPE Penang</strong><small>Adventureplay + Waterplay，玩到傍晚 6点</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=ESCAPE+Penang" target="_blank" rel="noopener">828, Jalan Teluk Bahang, 11050 Teluk Bahang, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Daily 10:00am-6:00pm；Waterplay opens 11:00am；last entry often 5:00pm</p>
+              <p><b>休息日：</b>官方页写每天开放；买票前以官方日期选择页面为准</p>
+              <p><b>建议停留：</b>6-8小时</p>
+              <p><b>门票：</b>需要门票。官方说明网上购票可享最高 30% 折扣，另加槟州 10% 娱乐税；最终价按日期/票种变动。买完后把顶部 ESCAPE 门票预算改成实际金额。</p>
+              <p><b>停车：</b>从 La Ferringhi Villa 开车约 15-25分钟；使用园区停车区。带泳衣、快干衣、防晒、防水袋、拖鞋/包脚鞋。</p>
+            </div>
+          </article>
+
+          <article class="stop food">
+            <button class="stop-head" type="button">
+              <span class="time">13:00</span>
+              <span><strong>午餐：ESCAPE 园区内</strong><small>不要出园浪费时间</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=ESCAPE+Penang" target="_blank" rel="noopener">Inside ESCAPE Penang, 828 Jalan Teluk Bahang</a></p>
+              <p><b>Hours:</b> Follows park hours, about 10:00am-6:00pm</p>
+              <p><b>休息日：</b>跟随园区</p>
+              <p><b>建议停留：</b>45-60分钟</p>
+              <p><b>费用：</b>餐费按点餐计算</p>
+              <p><b>停车：</b>车留在 ESCAPE 停车区。</p>
+            </div>
+          </article>
+
+          <article class="stop food">
+            <button class="stop-head" type="button">
+              <span class="time">18:45</span>
+              <span><strong>晚餐：Long Beach Cafe 小吃型吃法</strong><small>沙爹、炒饭/炒面、饮料；避开海鲜大餐</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Long+Beach+Cafe+Batu+Ferringhi" target="_blank" rel="noopener">Long Beach Cafe, Jalan Batu Ferringhi, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Long Beach Cafe about 6:00pm-11:00pm；Ferringhi Garden about 5:00pm-11:00pm</p>
+              <p><b>休息日：</b>通常无固定休息日，个别摊位/餐厅可能临时休息</p>
+              <p><b>建议停留：</b>60-75分钟</p>
+              <p><b>费用：</b>无门票；建议控制 RM40-60，避免点螃蟹、鱼、虾类大菜</p>
+              <p><b>停车：</b>用餐点附近收费停车，或先回 villa 停车后步行/短程 e-hailing。</p>
+            </div>
+          </article>
+
+          <article class="stop">
+            <button class="stop-head" type="button">
+              <span class="time">20:30</span>
+              <span><strong>Batu Ferringhi Beach 夜间散步</strong><small>海边吹风、拍照，结束后直接回住宿</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Batu+Ferringhi+Beach" target="_blank" rel="noopener">Batu Ferringhi Beach, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Public beach 24 hours；avoid swimming late at night</p>
+              <p><b>休息日：</b>无；天气差时不建议久留</p>
+              <p><b>建议停留：</b>45-60分钟</p>
+              <p><b>门票：</b>免费</p>
+              <p><b>停车：</b>车停在晚餐点或 villa，步行最轻松。</p>
+            </div>
+          </article>
+
+        </div>
+        <button class="add-card" data-target="day2" type="button">+ 新增第2天卡片</button>
+        <a class="map-button" href="https://www.google.com/maps/dir/Ferringhi+Coffee+Garden+Batu+Ferringhi/ESCAPE+Penang+Teluk+Bahang/Long+Beach+Cafe+Batu+Ferringhi/Batu+Ferringhi+Beach" target="_blank" rel="noopener">
+        <div class="leaflet-map" id="map-day2"></div>
+        <a class="map-button-small" href="https://www.google.com/maps/dir/Ferringhi+Coffee+Garden+Batu+Ferringhi/ESCAPE+Penang+Teluk+Bahang/Long+Beach+Cafe+Batu+Ferringhi/Batu+Ferringhi+Beach" target="_blank" rel="noopener">🗺️ 在 Google Maps 开启路线导航 ›</a>
+      </section>
+
+      <section class="day-view" id="day3">
+        <div class="day-title">
+          <h2>第3天：退房，吃烤面包，买手信，回程</h2>
+          <p>第三天不重复第1天吃过的巴刹和海边路线。只做一条顺路回程线：Batu Ferringhi 退房 → George Town 早餐/手信 → 回家。</p>
+        </div>
+        <div class="timeline">
+          <article class="stop food">
+            <button class="stop-head" type="button">
+              <span class="time">09:00</span>
+              <span><strong>早餐：Toh Soon Cafe 烤面包</strong><small>炭烤面包、半生熟蛋、kopi</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Toh+Soon+Cafe+Penang" target="_blank" rel="noopener">Lebuh Campbell, George Town, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Monday-Saturday 8:00am-5:00pm；Sunday closed</p>
+              <p><b>休息日：</b>星期日</p>
+              <p><b>建议停留：</b>45-75分钟，视排队而定</p>
+              <p><b>费用：</b>无门票；餐费按点餐计算</p>
+              <p><b>停车：</b>Campbell Street / Chowrasta 一带停车位紧张，建议停 Chowrasta Market 附近收费停车或 Komtar 后步行。</p>
+            </div>
+          </article>
+
+          <article class="stop">
+            <button class="stop-head" type="button">
+              <span class="time">10:30</span>
+              <span><strong>Chowrasta Market / Campbell Street 买手信</strong><small>豆蔻、饼干、咖啡、槟城土产</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Chowrasta+Market+Penang" target="_blank" rel="noopener">Jalan Penang, George Town, 10000 George Town, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Chowrasta Market about 7:00am-12:00pm；nearby shops mostly 9:00am-6:00pm</p>
+              <p><b>休息日：</b>个别店铺不同</p>
+              <p><b>建议停留：</b>45-75分钟</p>
+              <p><b>门票：</b>免费；购物另计</p>
+              <p><b>停车：</b>尽量停一个地方步行，避免在 Campbell Street/Chulia Street 绕圈。</p>
+            </div>
+          </article>
+
+          <article class="stop food">
+            <button class="stop-head" type="button">
+              <span class="time">12:30</span>
+              <span><strong>午餐：Hameediyah Restaurant 省预算吃法</strong><small>nasi kandar + 鸡肉 + kuah campur，少拿海鲜</small></span>
+            </button>
+            <div class="stop-body">
+              <p><b>Address:</b> <a href="https://www.google.com/maps/search/?api=1&query=Hameediyah+Restaurant+Penang" target="_blank" rel="noopener">164A, Lebuh Campbell, George Town, 10100 George Town, Pulau Pinang</a></p>
+              <p><b>Hours:</b> Daily about 10:00am-10:00pm</p>
+              <p><b>休息日：</b>通常无固定休息日</p>
+              <p><b>建议停留：</b>60分钟</p>
+              <p><b>费用：</b>无门票；建议控制 RM25-35，避免鱿鱼、虾、鱼卵等贵配料</p>
+              <p><b>停车：</b>Campbell Street 一带车位有限；可以沿用 Chowrasta/Komtar 停车位步行过去。</p>
+            </div>
+          </article>
+
+        </div>
+        <button class="add-card" data-target="day3" type="button">+ 新增第3天卡片</button>
+        <div class="leaflet-map" id="map-day3"></div>
+        <a class="map-button-small" href="https://www.google.com/maps/dir/Toh+Soon+Cafe+Penang/Chowrasta+Market+Penang/Hameediyah+Restaurant+George+Town+Penang" target="_blank" rel="noopener">🗺️ 在 Google Maps 开启路线导航 ›</a>
+      </section>
+    </main>
+
+    <footer>
+      <p>我建议两晚都住 La Ferringhi Villa by ALV：第1天玩完 George Town 再入住海边，第2天去 ESCAPE 最近，第3天回 George Town 补吃烤面包和手信后回程。</p>
+    </footer>
+
+    <script>
+const tabs = document.querySelectorAll(".tab");
+const dayViews = document.querySelectorAll(".day-view");
+let stops = document.querySelectorAll(".stop");
+const expandAllButton = document.querySelector("#expandAll");
+const editToggle = document.querySelector("#editToggle");
+const costInputs = document.querySelectorAll(".cost-input");
+const grandTotal = document.querySelector("#grandTotal");
+const budgetStatus = document.querySelector("#budgetStatus");
+const dayTotalEls = {
+  day1: document.querySelector("#day1Total"),
+  day2: document.querySelector("#day2Total"),
+  day3: document.querySelector("#day3Total"),
+};
+const editableSelector = ".time, .stop-head strong, .stop-head small, .stop-body p";
+const savedItinerary = JSON.parse(localStorage.getItem("penangItineraryEdits") || "{}");
+const structureVersion = "2026-05-19-card-tools-v2";
+
+function formatRM(value) {
+  return `RM${Math.round(value).toLocaleString("en-MY")}`;
+}
+
+function updateBudget() {
+  const totals = { day1: 0, day2: 0, day3: 0 };
+
+  costInputs.forEach((input) => {
+    const day = input.dataset.day;
+    const value = Number(input.value || 0);
+    totals[day] += Number.isFinite(value) ? value : 0;
+  });
+
+  Object.entries(totals).forEach(([day, value]) => {
+    dayTotalEls[day].textContent = formatRM(value);
+  });
+
+  const total = totals.day1 + totals.day2 + totals.day3;
+
+  grandTotal.textContent = formatRM(total);
+  budgetStatus.textContent = `目前总花费 ${formatRM(total)}，住宿另算`;
+  budgetStatus.classList.remove("is-over");
+}
+
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    tabs.forEach((item) => item.classList.remove("is-active"));
+    dayViews.forEach((view) => view.classList.remove("is-active"));
+
+    tab.classList.add("is-active");
+    document.querySelector(`#${tab.dataset.day}`).classList.add("is-active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+function setupStops() {
+  stops = document.querySelectorAll(".stop");
+  stops.forEach((stop, index) => {
+    stop.dataset.editId = `stop-${index}`;
+    if (!stop.querySelector(".delete-card")) {
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-card";
+      deleteButton.type = "button";
+      deleteButton.textContent = "删除";
+      deleteButton.addEventListener("click", () => {
+        stop.remove();
+        saveStructure();
+        setupStops();
+      });
+      stop.appendChild(deleteButton);
+    }
+    const button = stop.querySelector(".stop-head");
+    if (button.dataset.bound === "true") {
+      return;
+    }
+    button.dataset.bound = "true";
+    if (index < 2) {
+      stop.classList.add("is-open");
+    }
+
+    button.addEventListener("click", () => {
+      if (document.body.classList.contains("is-editing")) {
+        return;
+      }
+      stop.classList.toggle("is-open");
+    });
+  });
+}
+
+function saveStructure() {
+  const html = {};
+  dayViews.forEach((view) => {
+    html[view.id] = view.querySelector(".timeline").innerHTML;
+  });
+  localStorage.setItem("penangItineraryStructure", JSON.stringify(html));
+  localStorage.setItem("penangItineraryStructureVersion", structureVersion);
+}
+
+function loadStructure() {
+  if (localStorage.getItem("penangItineraryStructureVersion") !== structureVersion) {
+    localStorage.removeItem("penangItineraryStructure");
+    localStorage.removeItem("penangItineraryEdits");
+    localStorage.setItem("penangItineraryStructureVersion", structureVersion);
+    return;
+  }
+  const saved = JSON.parse(localStorage.getItem("penangItineraryStructure") || "{}");
+  dayViews.forEach((view) => {
+    if (saved[view.id]) {
+      view.querySelector(".timeline").innerHTML = saved[view.id];
+    }
+  });
+}
+
+function applySavedEdits() {
+  stops.forEach((stop) => {
+    const saved = savedItinerary[stop.dataset.editId];
+    if (!saved) {
+      return;
+    }
+
+    stop.querySelectorAll(editableSelector).forEach((node, nodeIndex) => {
+      if (typeof saved[nodeIndex] === "string") {
+        node.innerHTML = saved[nodeIndex];
+      }
+    });
+  });
+}
+
+function saveStop(stop) {
+  savedItinerary[stop.dataset.editId] = [...stop.querySelectorAll(editableSelector)].map(
+    (node) => node.innerHTML
+  );
+  localStorage.setItem("penangItineraryEdits", JSON.stringify(savedItinerary));
+  saveStructure();
+}
+
+function setEditing(isEditing) {
+  document.body.classList.toggle("is-editing", isEditing);
+  editToggle.classList.toggle("is-active", isEditing);
+  editToggle.querySelector("span").textContent = isEditing ? "完成" : "编辑";
+
+  stops.forEach((stop) => {
+    stop.querySelectorAll(editableSelector).forEach((node) => {
+      node.contentEditable = String(isEditing);
+      node.spellcheck = false;
+    });
+  });
+}
+
+expandAllButton.addEventListener("click", () => {
+  const activeStops = document.querySelectorAll(".day-view.is-active .stop");
+  const shouldOpen = [...activeStops].some((stop) => !stop.classList.contains("is-open"));
+
+  activeStops.forEach((stop) => {
+    stop.classList.toggle("is-open", shouldOpen);
+  });
+
+  expandAllButton.querySelector("span").textContent = shouldOpen ? "收起" : "全部";
+});
+
+editToggle.addEventListener("click", () => {
+  setEditing(!document.body.classList.contains("is-editing"));
+});
+
+function bindEditableInputs() {
+  stops.forEach((stop) => {
+    stop.querySelectorAll(editableSelector).forEach((node) => {
+      if (node.dataset.inputBound === "true") {
+        return;
+      }
+      node.dataset.inputBound = "true";
+      node.addEventListener("input", () => saveStop(stop));
+    });
+  });
+}
+
+document.querySelectorAll(".add-card").forEach((button) => {
+  button.addEventListener("click", () => {
+    const day = document.querySelector(`#${button.dataset.target} .timeline`);
+    const card = document.createElement("article");
+    card.className = "stop is-open";
+    card.innerHTML = `
+      <button class="stop-head" type="button">
+        <span class="time">时间</span>
+        <span><strong>新地点名称</strong><small>这里写一句重点，例如必吃/必拍/必买</small></span>
+      </button>
+      <div class="stop-body">
+        <p><b>Address:</b> 写地址，然后贴 Google Maps 链接</p>
+        <p><b>Hours:</b> Tuesday 7:30am-6:30pm；Wednesday 7:30am-6:30pm；其他日子自己改</p>
+        <p><b>建议停留:</b> 30分钟</p>
+        <p><b>费用:</b> 免费或按消费</p>
+        <p><b>停车:</b> 写停车点或停车场地址</p>
+        <p><a href="https://www.google.com/maps" target="_blank" rel="noopener">打开 Google Maps</a></p>
+      </div>`;
+    day.appendChild(card);
+    saveStructure();
+    setupStops();
+    bindEditableInputs();
+    setEditing(true);
+  });
+});
+
+costInputs.forEach((input) => {
+  input.addEventListener("input", updateBudget);
+});
+
+loadStructure();
+setupStops();
+bindEditableInputs();
+applySavedEdits();
+updateBudget();
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+    // 地图数据
+    const mapData = {
+      'map-day1': {
+        center: [5.4220, 100.3300],
+        zoom: 13,
+        stops: [
+          { lat: 5.4166, lng: 100.3327, label: '1', name: '七条路巴刹 Cecil Street Market', time: '13:30', color: '#b33a2b' },
+          { lat: 5.4190, lng: 100.3310, label: '2', name: 'Chowrasta Market 买手信', time: '14:15', color: '#106b52' },
+          { lat: 5.4183, lng: 100.3295, label: '3', name: 'Armenian Street 壁画', time: '15:30', color: '#106b52' },
+          { lat: 5.4135, lng: 100.3195, label: '4', name: 'Siam Road 炭火炒粿条', time: '17:00', color: '#b33a2b' },
+          { lat: 5.4694, lng: 100.2378, label: '5', name: 'Bora-Bora by Sunset', time: '20:00', color: '#b33a2b' },
+        ]
+      },
+      'map-day2': {
+        center: [5.4580, 100.2450],
+        zoom: 13,
+        stops: [
+          { lat: 5.4667, lng: 100.2494, label: '1', name: 'Ferringhi Coffee Garden 早餐', time: '09:00', color: '#b33a2b' },
+          { lat: 5.4697, lng: 100.2017, label: '2', name: 'ESCAPE Penang', time: '10:00', color: '#206a9f' },
+          { lat: 5.4672, lng: 100.2489, label: '3', name: 'Long Beach Cafe 晚餐', time: '18:45', color: '#b33a2b' },
+          { lat: 5.4694, lng: 100.2378, label: '4', name: 'Batu Ferringhi Beach 散步', time: '20:30', color: '#106b52' },
+        ]
+      },
+      'map-day3': {
+        center: [5.4188, 100.3298],
+        zoom: 15,
+        stops: [
+          { lat: 5.4193, lng: 100.3315, label: '1', name: 'Toh Soon Cafe 烤面包早餐', time: '09:00', color: '#b33a2b' },
+          { lat: 5.4190, lng: 100.3310, label: '2', name: 'Chowrasta Market 手信', time: '10:30', color: '#106b52' },
+          { lat: 5.4196, lng: 100.3312, label: '3', name: 'Hameediyah Restaurant 午餐', time: '12:30', color: '#b33a2b' },
+        ]
+      }
+    };
+
+    function makeIcon(label, color) {
+      return L.divIcon({
+        className: '',
+        html: `<div style="
+          background:${color};
+          color:white;
+          width:28px;height:28px;
+          border-radius:50%;
+          display:flex;align-items:center;justify-content:center;
+          font-weight:900;font-size:13px;
+          border:2px solid white;
+          box-shadow:0 2px 6px rgba(0,0,0,0.3);
+          font-family:sans-serif;
+        ">${label}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -16],
+      });
+    }
+
+    function initMap(id, data) {
+      const map = L.map(id, { zoomControl: true, scrollWheelZoom: false }).setView(data.center, data.zoom);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19,
+      }).addTo(map);
+
+      // 画路线
+      const latlngs = data.stops.map(s => [s.lat, s.lng]);
+      L.polyline(latlngs, { color: '#106b52', weight: 3, opacity: 0.6, dashArray: '6,8' }).addTo(map);
+
+      // 标记每个地点
+      data.stops.forEach(s => {
+        L.marker([s.lat, s.lng], { icon: makeIcon(s.label, s.color) })
+          .addTo(map)
+          .bindPopup(`<b style="font-size:13px">${s.name}</b><br><span style="color:#66736c;font-size:12px">${s.time}</span>`);
+      });
+    }
+
+    // 当 tab 切换时才初始化对应地图（避免 display:none 里地图渲染问题）
+    const mapInited = {};
+
+    function tryInitMap(dayId) {
+      const mapId = 'map-' + dayId;
+      if (!mapInited[mapId] && mapData[mapId]) {
+        mapInited[mapId] = true;
+        setTimeout(() => initMap(mapId, mapData[mapId]), 50);
+      }
+    }
+
+    // 第1天默认显示，直接初始化
+    tryInitMap('day1');
+
+    // tab 切换时初始化对应地图
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        tryInitMap(tab.dataset.day);
+      });
+    });
+    </script>
+  </body>
+</html>
